@@ -1,0 +1,772 @@
+import React, { useState, useEffect } from 'react';
+import { Lock, Unlock, User, LogOut, CreditCard, FileText, CheckCircle, X } from 'lucide-react';
+
+// Données des notions
+const notions = [
+  { id: 'art', titre: "L'Art", libre: true, description: "Création, esthétique, et expression artistique" },
+  { id: 'bonheur', titre: "Le Bonheur", libre: true, description: "Plaisir, désir, et recherche du bien-être" },
+  { id: 'conscience', titre: "La Conscience", libre: true, description: "Connaissance de soi et rapport au monde" },
+  { id: 'devoir', titre: "Le Devoir", libre: false, description: "Obligation morale et impératif catégorique" },
+  { id: 'etat', titre: "L'État", libre: false, description: "Pouvoir politique et organisation sociale" },
+  { id: 'inconscient', titre: "L'Inconscient", libre: false, description: "Psychanalyse et processus mentaux" },
+  { id: 'justice', titre: "La Justice", libre: false, description: "Droit, équité et organisation sociale" },
+  { id: 'langage', titre: "Le Langage", libre: false, description: "Communication, signes et pensée" },
+  { id: 'liberte', titre: "La Liberté", libre: false, description: "Autonomie, choix et déterminisme" },
+  { id: 'nature', titre: "La Nature", libre: false, description: "Environnement, essence et artifice" },
+  { id: 'raison', titre: "La Raison", libre: false, description: "Faculté de penser et de juger" },
+  { id: 'religion', titre: "La Religion", libre: false, description: "Foi, croyance et transcendance" },
+  { id: 'science', titre: "La Science", libre: false, description: "Connaissance rationnelle et méthode" },
+  { id: 'technique', titre: "La Technique", libre: false, description: "Savoir-faire et transformation du monde" },
+  { id: 'temps', titre: "Le Temps", libre: false, description: "Durée, instant et temporalité" },
+  { id: 'travail', titre: "Le Travail", libre: false, description: "Activité productrice et transformation" },
+  { id: 'verite', titre: "La Vérité", libre: false, description: "Connaissance vraie et rapport au réel" }
+];
+
+// Contenu détaillé pour chaque notion
+const contenusNotions = {
+  art: {
+    definition: "L'art désigne l'ensemble des activités humaines créatrices visant à produire des œuvres à finalité esthétique. Il se distingue de la technique par sa dimension expressive et de la nature par son caractère artificiel. L'art pose la question fondamentale du beau, de la création et du sens de l'expérience esthétique.",
+    sections: [
+      {
+        titre: "L'art comme imitation (mimesis)",
+        contenu: "Depuis l'Antiquité, l'art a été pensé comme imitation de la nature. Pour Platon, l'art est une copie de la réalité sensible, elle-même copie du monde des Idées. L'artiste produit donc une imitation au troisième degré, éloignée de la vérité. Aristote réhabilite la mimesis : l'art ne copie pas passivement mais représente le possible et l'universel. Il permet une catharsis, une purification des passions par la représentation tragique."
+      },
+      {
+        titre: "L'art et le beau",
+        contenu: "Kant opère une révolution dans la pensée esthétique. Le beau n'est pas une propriété objective des choses mais le résultat d'un jugement subjectif qui prétend à l'universalité. Le jugement de goût est désintéressé : on apprécie le beau pour lui-même, sans concept ni finalité pratique. Le génie artistique produit des œuvres originales qui deviennent des modèles sans suivre de règles préétablies."
+      },
+      {
+        titre: "L'art comme expression",
+        contenu: "L'art moderne se conçoit davantage comme expression que comme imitation. Pour Hegel, l'art est la manifestation sensible de l'Idée absolue, l'esprit se rendant visible dans la matière. Chaque époque artistique (symbolique, classique, romantique) correspond à un stade de développement de la conscience. L'art permet à l'humanité de prendre conscience d'elle-même."
+      },
+      {
+        titre: "La fonction sociale de l'art",
+        contenu: "L'art n'existe pas isolé mais s'inscrit dans un contexte social. Il peut avoir une fonction politique (art de propagande), critique (art engagé), ou commerciale (industrie culturelle). Walter Benjamin analyse comment la reproductibilité technique transforme l'œuvre d'art en la privant de son 'aura', cette présence unique. L'art peut être un outil d'émancipation ou d'aliénation selon son usage social."
+      }
+    ],
+    problematiques: [
+      "L'art est-il une imitation de la nature ?",
+      "Peut-on définir objectivement le beau ?",
+      "L'art a-t-il une fonction ou est-il une fin en soi ?",
+      "Le génie artistique peut-il s'enseigner ?",
+      "L'art nous éloigne-t-il de la réalité ou nous aide-t-il à mieux la comprendre ?"
+    ],
+    auteurs: [
+      { nom: "Platon", idee: "L'art est une imitation de la réalité sensible, elle-même copie du monde des Idées. Il éloigne de la vérité et peut corrompre l'âme." },
+      { nom: "Aristote", idee: "L'art imite non pas la réalité mais le possible et l'universel. La tragédie permet une catharsis, purification des passions." },
+      { nom: "Kant", idee: "Le beau plaît universellement sans concept. Le jugement esthétique est désintéressé. Le génie crée sans suivre de règles." },
+      { nom: "Hegel", idee: "L'art est la manifestation sensible de l'Idée. Il permet à l'esprit de prendre conscience de lui-même à travers l'histoire." },
+      { nom: "Nietzsche", idee: "L'art est affirmation de la vie face au chaos. Il transfigure le réel et donne un sens esthétique à l'existence." }
+    ],
+    citations: [
+      "« L'art pour l'art » - Théophile Gautier (défense de l'autonomie artistique)",
+      "« La beauté n'est que la promesse du bonheur » - Stendhal",
+      "« L'art est un mensonge qui nous permet de dévoiler la vérité » - Picasso",
+      "« Le beau est ce qui plaît universellement sans concept » - Kant"
+    ],
+    distinctions: [
+      { terme: "Art vs Technique", explication: "La technique vise l'utile et suit des règles ; l'art vise le beau et relève du génie créateur" },
+      { terme: "Beau vs Agréable", explication: "L'agréable plaît par les sens et est subjectif ; le beau prétend à l'universalité" },
+      { terme: "Art vs Artisanat", explication: "L'artisan applique des règles connues ; l'artiste crée selon son génie" }
+    ]
+  },
+  bonheur: {
+    definition: "Le bonheur désigne un état de satisfaction durable et complète, distinct du simple plaisir momentané. Il pose la question du sens de l'existence humaine : vivons-nous pour être heureux ? Le bonheur dépend-il de nous ou des circonstances extérieures ?",
+    sections: [
+      {
+        titre: "Le bonheur comme plaisir (hédonisme)",
+        contenu: "L'hédonisme fait du plaisir le souverain bien. Pour Épicure, le bonheur consiste dans l'ataraxie (absence de trouble) et l'aponie (absence de douleur). Il distingue les plaisirs naturels et nécessaires (manger quand on a faim) des plaisirs vains (richesse, gloire). La sagesse consiste à calculer les plaisirs pour maximiser le bonheur. Le plaisir véritable est plus absence de douleur que jouissance positive."
+      },
+      {
+        titre: "Le bonheur et la vertu",
+        contenu: "Pour Aristote, le bonheur (eudaimonia) est l'accomplissement de la nature humaine par la pratique de la vertu. Il ne se réduit pas au plaisir mais consiste dans l'actualisation de nos facultés rationnelles. Le bonheur est l'activité de l'âme conforme à la vertu parfaite. Il nécessite aussi des biens extérieurs (santé, amis, fortune) car on ne peut être pleinement heureux dans le malheur."
+      },
+      {
+        titre: "Le bonheur n'est pas le but de la morale",
+        contenu: "Kant critique l'eudémonisme : faire du bonheur le principe de la morale, c'est fonder le devoir sur l'intérêt. Or la morale doit être désintéressée, fondée sur le respect du devoir pour lui-même. Le bonheur est un idéal de l'imagination, trop vague pour guider l'action. De plus, rechercher son bonheur peut nous conduire à l'immoralité. La vertu rend digne du bonheur mais ne le garantit pas."
+      },
+      {
+        titre: "Le bonheur est-il possible ?",
+        contenu: "Schopenhauer adopte une vision pessimiste : la vie oscille entre souffrance (quand le désir n'est pas satisfait) et ennui (quand il l'est). Le bonheur est négatif, simple cessation temporaire de la souffrance. Seule l'ascèse peut libérer du cycle du désir. Pascal montre que l'homme cherche le divertissement pour fuir sa condition misérable. Le bonheur parfait est impossible dans cette vie."
+      }
+    ],
+    problematiques: [
+      "Le bonheur dépend-il de nous ?",
+      "Peut-on être heureux sans être libre ?",
+      "Le bonheur est-il le but de l'existence ?",
+      "Suffit-il de satisfaire tous ses désirs pour être heureux ?",
+      "Le bonheur est-il un idéal de la raison ou de l'imagination ?"
+    ],
+    auteurs: [
+      { nom: "Épicure", idee: "Le bonheur est l'ataraxie (absence de trouble). Il faut calculer les plaisirs et se contenter des plaisirs naturels et nécessaires." },
+      { nom: "Aristote", idee: "Le bonheur est l'activité de l'âme conforme à la vertu. C'est l'accomplissement de notre nature rationnelle." },
+      { nom: "Kant", idee: "Le bonheur ne peut fonder la morale car il est trop vague et intéressé. La vertu rend digne du bonheur sans le garantir." },
+      { nom: "Schopenhauer", idee: "La vie est souffrance. Le bonheur est négatif, simple absence temporaire de douleur. Seule l'ascèse libère." },
+      { nom: "Mill", idee: "Mieux vaut être Socrate insatisfait qu'un imbécile satisfait. Les plaisirs intellectuels sont supérieurs." }
+    ],
+    citations: [
+      "« Le bonheur n'est pas le but mais le moyen de la vie » - Paul Claudel",
+      "« Nous ne cherchons jamais les choses, mais la recherche des choses » - Pascal",
+      "« Le bonheur est la seule chose qui se double si on le partage » - Albert Schweitzer",
+      "« Le bonheur de l'homme n'est pas dans la liberté mais dans l'acceptation d'un devoir » - Gide"
+    ],
+    distinctions: [
+      { terme: "Bonheur vs Plaisir", explication: "Le plaisir est ponctuel et sensible ; le bonheur est durable et global" },
+      { terme: "Bonheur vs Joie", explication: "La joie peut être intense mais brève ; le bonheur est un état stable" },
+      { terme: "Bonheur vs Béatitude", explication: "La béatitude est parfaite et éternelle (religieuse) ; le bonheur est humain et imparfait" }
+    ]
+  },
+  conscience: {
+    definition: "La conscience est la connaissance plus ou moins claire qu'un sujet a de ses états mentaux, de lui-même et du monde. Elle se manifeste sous deux formes : la conscience immédiate (perception, sensation) et la conscience réfléchie (retour sur soi). La conscience pose la question de l'identité personnelle et du rapport entre esprit et corps.",
+    sections: [
+      {
+        titre: "La conscience comme certitude première",
+        contenu: "Descartes fait de la conscience le fondement de toute connaissance certaine. Par le doute méthodique, il rejette toutes les opinions douteuses jusqu'à trouver une vérité indubitable : 'Je pense donc je suis' (cogito). Même si je doute, je ne peux douter que je doute, donc que je pense, donc que je suis. La conscience de soi est la première certitude, plus certaine que l'existence du monde extérieur. Le sujet pensant est une substance (res cogitans) distincte du corps (res extensa)."
+      },
+      {
+        titre: "La conscience et le temps",
+        contenu: "Pour Locke, c'est la conscience qui fonde l'identité personnelle. Je suis le même moi tant que ma conscience peut se rapporter à mes états passés. La mémoire unifie les moments de mon existence. Bergson approfondit cette analyse : la conscience est durée, flux continu où passé et présent s'interpénètrent. Elle n'est pas une succession d'instants isolés mais une continuité vécue, irréductible au temps mathématique des sciences."
+      },
+      {
+        titre: "La conscience comme intentionnalité",
+        contenu: "Husserl montre que la conscience est toujours conscience de quelque chose : c'est l'intentionnalité. Il n'y a pas de conscience pure, séparée de ses objets. Sartre radicalise cette thèse : la conscience est pure transparence à soi, néant qui se projette vers le monde. Elle n'a pas de contenu propre mais se définit par son mouvement vers l'extérieur. La conscience de soi est non-thétique, immédiate, distincte de la connaissance réflexive."
+      },
+      {
+        titre: "Les limites de la conscience",
+        contenu: "Freud découvre l'inconscient : une grande partie de notre vie psychique échappe à la conscience. Lapsus, rêves, actes manqués révèlent des désirs refoulés. La conscience n'est que la partie émergée de l'iceberg psychique. Le moi n'est pas maître dans sa propre maison. Nietzsche aussi critique l'illusion de la conscience transparente : nos pulsions, notre corps déterminent notre pensée plus que nous ne le croyons."
+      }
+    ],
+    problematiques: [
+      "La conscience définit-elle l'homme ?",
+      "Peut-on ne pas être conscient de soi ?",
+      "La conscience est-elle source de liberté ou d'illusion ?",
+      "Suis-je ce que j'ai conscience d'être ?",
+      "La conscience peut-elle être un obstacle à l'action ?"
+    ],
+    auteurs: [
+      { nom: "Descartes", idee: "'Je pense donc je suis'. La conscience de soi est la première certitude, fondement de toute connaissance." },
+      { nom: "Locke", idee: "L'identité personnelle repose sur la continuité de la conscience. C'est la mémoire qui fait l'unité du moi." },
+      { nom: "Bergson", idee: "La conscience est durée pure, flux continu irréductible au temps scientifique. Elle unit passé et présent." },
+      { nom: "Sartre", idee: "La conscience est intentionnalité, pure transparence à soi. Elle est néant, projet perpétuel vers le monde." },
+      { nom: "Freud", idee: "L'inconscient détermine une grande partie de nos actes. Le moi n'est pas maître dans sa propre maison." }
+    ],
+    citations: [
+      "« Connais-toi toi-même » - Socrate (inscription du temple de Delphes)",
+      "« Je pense donc je suis » - Descartes",
+      "« La conscience est un trait d'union entre ce qui a été et ce qui sera » - Bergson",
+      "« L'existence précède l'essence » - Sartre"
+    ],
+    distinctions: [
+      { terme: "Conscience immédiate vs réfléchie", explication: "Immédiate : présence spontanée à soi. Réfléchie : retour conscient sur ses propres états" },
+      { terme: "Conscience psychologique vs morale", explication: "Psychologique : connaissance de soi. Morale : jugement sur le bien et le mal" },
+      { terme: "Conscience vs Connaissance", explication: "La conscience est immédiate et subjective ; la connaissance est médiate et objective" }
+    ]
+  },
+  devoir: {
+    definition: "Le devoir désigne l'obligation morale, ce que nous devons faire indépendamment de nos désirs. Il se distingue de la contrainte physique et de l'intérêt personnel. Le devoir pose la question fondamentale : pourquoi être moral ? D'où vient l'obligation morale ?",
+    sections: [
+      {
+        titre: "Le devoir contre l'inclination",
+        contenu: "Pour Kant, seule une action accomplie par devoir (et non simplement conforme au devoir) a une valeur morale. Agir par devoir, c'est agir par respect pour la loi morale, indépendamment de toute inclination ou intérêt. L'impératif catégorique ordonne inconditionnellement : 'Agis uniquement d'après la maxime qui fait que tu peux vouloir en même temps qu'elle devienne une loi universelle.' La moralité réside dans l'intention, non dans les conséquences."
+      },
+      {
+        titre: "L'origine du devoir",
+        contenu: "D'où vient l'obligation morale ? Pour les religions, le devoir vient de Dieu. Pour Kant, il vient de la raison elle-même : c'est l'autonomie. L'homme se donne à lui-même sa loi morale. Être autonome, c'est obéir à la loi qu'on s'est prescrite. L'hétéronomie (obéir à une loi extérieure) n'est pas vraiment morale. Le devoir exprime notre nature d'être raisonnable et libre."
+      },
+      {
+        titre: "Devoir et responsabilité",
+        contenu: "Le devoir implique la responsabilité : je suis comptable de mes actes. Pour Sartre, l'homme est 'condamné à être libre', totalement responsable sans possibilité d'excuse. Nous ne pouvons nous réfugier derrière des déterminismes. Jonas élargit la responsabilité : face aux menaces technologiques, nous avons un devoir envers les générations futures. 'Agis de telle sorte que les effets de ton action soient compatibles avec la permanence d'une vie authentiquement humaine.'"
+      },
+      {
+        titre: "Les conflits de devoirs",
+        contenu: "Que faire quand les devoirs s'opposent ? Antigone illustre le conflit entre loi divine (enterrer son frère) et loi humaine (interdiction du tyran). Les morales pluralistes reconnaissent plusieurs valeurs ultimes pouvant entrer en conflit. Le rigorisme kantien est critiqué : peut-on mentir pour sauver une vie ? La casuistique examine les cas particuliers. L'éthique de la discussion (Habermas) cherche à résoudre les conflits par le dialogue rationnel."
+      }
+    ],
+    problematiques: [
+      "Le devoir est-il contraire au bonheur ?",
+      "Devons-nous toujours obéir à notre conscience morale ?",
+      "Peut-on fonder le devoir sur la religion ?",
+      "Y a-t-il des devoirs envers soi-même ?",
+      "Le devoir est-il l'expression de la liberté ou de la contrainte ?"
+    ],
+    auteurs: [
+      { nom: "Kant", idee: "Le devoir est impératif catégorique de la raison. Agir moralement, c'est agir par devoir, non par inclination." },
+      { nom: "Aristote", idee: "La vertu s'acquiert par l'habitude. L'homme vertueux agit avec plaisir conformément à la raison." },
+      { nom: "Sartre", idee: "Nous sommes condamnés à être libres, totalement responsables sans excuse. L'existence précède l'essence." },
+      { nom: "Jonas", idee: "Nous avons une responsabilité envers les générations futures face aux menaces technologiques." },
+      { nom: "Bergson", idee: "Distinction entre morale close (pression sociale) et morale ouverte (appel de l'humanité)." }
+    ],
+    citations: [
+      "« Agis de telle sorte que tu traites l'humanité aussi bien dans ta personne que dans celle d'autrui toujours comme une fin et jamais simplement comme un moyen » - Kant",
+      "« Fais ce que dois, advienne que pourra » - proverbe",
+      "« L'enfer est pavé de bonnes intentions » - Saint Bernard",
+      "« Nul n'est méchant volontairement » - Socrate"
+    ],
+    distinctions: [
+      { terme: "Devoir vs Obligation juridique", explication: "Le devoir est moral et intérieur ; l'obligation juridique est légale et peut être contrainte" },
+      { terme: "Agir par devoir vs conformément au devoir", explication: "Par devoir : motivé par la loi morale. Conformément : action juste mais pour d'autres motifs" },
+      { terme: "Morale vs Éthique", explication: "Morale : ensemble de règles. Éthique : réflexion sur ces règles et leurs fondements" }
+    ]
+  },
+  etat: {
+    definition: "L'État désigne l'organisation politique d'une société sur un territoire déterminé, détenant le monopole de la violence légitime. Il pose les questions de l'origine du pouvoir politique, de sa légitimité et de ses limites. Pourquoi obéir à l'État ?",
+    sections: [
+      {
+        titre: "L'État de nature et le contrat social",
+        contenu: "Les théoriciens du contrat social (Hobbes, Locke, Rousseau) expliquent l'origine de l'État par un passage de l'état de nature à l'état civil. Pour Hobbes, l'état de nature est une guerre de tous contre tous où règne la loi du plus fort. Les hommes concluent un contrat par lequel ils transfèrent leur pouvoir à un souverain absolu (le Léviathan) en échange de la sécurité. L'État est nécessaire pour sortir de la violence naturelle."
+      },
+      {
+        titre: "Souveraineté et démocratie",
+        contenu: "Rousseau fonde la légitimité de l'État sur la volonté générale. Le souverain est le peuple lui-même. La loi est l'expression de la volonté générale, visant le bien commun. Chacun, en obéissant à la loi, n'obéit qu'à lui-même : c'est la liberté politique. La démocratie réalise l'autonomie collective. Mais Rousseau distingue volonté générale (bien commun) et volonté de tous (somme des intérêts particuliers)."
+      },
+      {
+        titre: "Les fonctions de l'État",
+        contenu: "L'État a plusieurs fonctions : garantir la sécurité (police, justice), organiser la vie collective (administration), et pour l'État-providence, assurer le bien-être social (éducation, santé). Hegel voit dans l'État la réalisation de la liberté et de la raison dans l'histoire. L'État n'est pas un mal nécessaire mais l'accomplissement de l'esprit objectif. Il réconcilie l'individuel et l'universel."
+      },
+      {
+        titre: "Critiques de l'État",
+        contenu: "Marx critique l'État comme instrument de domination de classe. L'État prétendument neutre sert en réalité les intérêts de la bourgeoisie. Il faudra dépérir avec l'avènement de la société sans classes. Les anarchistes (Proudhon, Bakounine) rejettent tout pouvoir d'État, source d'oppression. L'État limite la liberté individuelle. Foucault analyse les mécanismes de pouvoir qui traversent la société au-delà de l'État."
+      }
+    ],
+    problematiques: [
+      "L'État est-il l'ennemi de la liberté ?",
+      "Peut-on désobéir à l'État ?",
+      "L'État doit-il rechercher le bonheur des citoyens ?",
+      "Peut-on concevoir une société sans État ?",
+      "La démocratie est-elle le meilleur régime politique ?"
+    ],
+    auteurs: [
+      { nom: "Hobbes", idee: "L'état de nature est guerre de tous contre tous. Le Léviathan (État absolu) est nécessaire pour la paix." },
+      { nom: "Locke", idee: "L'État doit protéger les droits naturels (vie, liberté, propriété). Droit de résistance si l'État devient tyrannique." },
+      { nom: "Rousseau", idee: "La souveraineté appartient au peuple. La loi exprime la volonté générale. Obéir à la loi, c'est être libre." },
+      { nom: "Hegel", idee: "L'État est la réalisation de l'Esprit. Il réconcilie liberté individuelle et universalité rationnelle." },
+      { nom: "Marx", idee: "L'État est instrument de domination de classe. Il dépérira avec l'avènement du communisme." }
+    ],
+    citations: [
+      "« L'homme est un loup pour l'homme » - Hobbes",
+      "« L'État, c'est moi » - Louis XIV (formule absolutiste)",
+      "« Le pouvoir corrompt, le pouvoir absolu corrompt absolument » - Lord Acton",
+      "« Gouverner, c'est prévoir » - Émile de Girardin"
+    ],
+    distinctions: [
+      { terme: "État vs Nation", explication: "La nation est une communauté culturelle ; l'État est une organisation politique" },
+      { terme: "État vs Gouvernement", explication: "L'État est permanent ; le gouvernement est temporaire et change" },
+      { terme: "Pouvoir vs Autorité", explication: "Le pouvoir est la capacité de contraindre ; l'autorité est reconnue légitime" }
+    ]
+  }
+};
+
+const App = () => {
+  const [page, setPage] = useState('accueil');
+  const [notionSelectionnee, setNotionSelectionnee] = useState(null);
+  const [user, setUser] = useState(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [magicLinkSent, setMagicLinkSent] = useState(false);
+  const [showPaywall, setShowPaywall] = useState(false);
+
+  // Simulation de connexion
+  const handleAuth = () => {
+    if (!email || !password) return;
+    const newUser = {
+      email,
+      isPremium: false,
+      subscriptionDate: null
+    };
+    setUser(newUser);
+    setShowAuthModal(false);
+    setEmail('');
+    setPassword('');
+  };
+
+  const handleMagicLink = () => {
+    if (!email) return;
+    setMagicLinkSent(true);
+    setTimeout(() => {
+      const newUser = {
+        email,
+        isPremium: false,
+        subscriptionDate: null
+      };
+      setUser(newUser);
+      setShowAuthModal(false);
+      setMagicLinkSent(false);
+      setEmail('');
+    }, 2000);
+  };
+
+  const handleSubscribe = () => {
+    // Simulation d'abonnement Stripe
+    setUser({
+      ...user,
+      isPremium: true,
+      subscriptionDate: new Date().toISOString(),
+      subscriptionId: 'sub_' + Math.random().toString(36).substr(2, 9)
+    });
+    alert('Abonnement activé avec succès ! 🎉');
+  };
+
+  const handleCancelSubscription = () => {
+    if (confirm('Êtes-vous sûr de vouloir annuler votre abonnement ?')) {
+      setUser({
+        ...user,
+        isPremium: false,
+        cancelDate: new Date().toISOString()
+      });
+      alert('Abonnement annulé. Vous gardez l\'accès jusqu\'à la fin de la période.');
+    }
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    setPage('accueil');
+  };
+
+  const accederNotion = (notion) => {
+    if (notion.libre || (user && user.isPremium)) {
+      setNotionSelectionnee(notion);
+      setPage('notion');
+    } else {
+      setShowPaywall(true);
+    }
+  };
+
+  // Page d'accueil
+  const PageAccueil = () => (
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-purple-50">
+      <header className="bg-white shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+          <h1 className="text-2xl font-bold text-indigo-900">PhiloRévision</h1>
+          <div className="flex gap-4">
+            {user ? (
+              <>
+                <button onClick={() => setPage('compte')} className="flex items-center gap-2 text-indigo-600 hover:text-indigo-800">
+                  <User size={20} />
+                  Mon compte
+                </button>
+                <button onClick={handleLogout} className="flex items-center gap-2 text-gray-600 hover:text-gray-800">
+                  <LogOut size={20} />
+                </button>
+              </>
+            ) : (
+              <button onClick={() => setShowAuthModal(true)} className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">
+                Connexion
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 py-12">
+        <div className="text-center mb-12">
+          <h2 className="text-4xl font-bold text-gray-900 mb-4">
+            Réussis ton Bac de Philosophie 🎓
+          </h2>
+          <p className="text-xl text-gray-600 mb-6">
+            Toutes les notions du programme expliquées simplement
+          </p>
+          <div className="flex justify-center gap-4 flex-wrap">
+            <div className="bg-white p-4 rounded-lg shadow-sm">
+              <div className="text-3xl font-bold text-indigo-600">17</div>
+              <div className="text-sm text-gray-600">Notions</div>
+            </div>
+            <div className="bg-white p-4 rounded-lg shadow-sm">
+              <div className="text-3xl font-bold text-green-600">3</div>
+              <div className="text-sm text-gray-600">Gratuites</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mb-8">
+          <h3 className="text-2xl font-bold text-gray-900 mb-4">Les notions du programme</h3>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {notions.map((notion) => (
+              <div
+                key={notion.id}
+                onClick={() => accederNotion(notion)}
+                className="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer border-2 border-transparent hover:border-indigo-200"
+              >
+                <div className="flex justify-between items-start mb-2">
+                  <h4 className="text-lg font-semibold text-gray-900">{notion.titre}</h4>
+                  {notion.libre ? (
+                    <Unlock className="text-green-500" size={20} />
+                  ) : (
+                    <Lock className="text-gray-400" size={20} />
+                  )}
+                </div>
+                <p className="text-sm text-gray-600">{notion.description}</p>
+                {!notion.libre && !user?.isPremium && (
+                  <div className="mt-3 text-xs text-indigo-600 font-medium">
+                    Premium requis
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+
+  // Page notion
+  const PageNotion = () => {
+    const contenu = contenusNotions[notionSelectionnee.id] || {
+      definition: "Contenu en cours de rédaction...",
+      sections: [],
+      problematiques: [],
+      auteurs: [],
+      citations: [],
+      distinctions: []
+    };
+
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <header className="bg-white shadow-sm">
+          <div className="max-w-4xl mx-auto px-4 py-4">
+            <button onClick={() => setPage('accueil')} className="text-indigo-600 hover:text-indigo-800 mb-2">
+              ← Retour
+            </button>
+            <h1 className="text-3xl font-bold text-gray-900">{notionSelectionnee.titre}</h1>
+          </div>
+        </header>
+
+        <main className="max-w-4xl mx-auto px-4 py-8">
+          <div className="bg-white rounded-lg shadow-sm p-8 mb-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <span className="text-3xl">📖</span> Définition
+            </h2>
+            <p className="text-gray-700 leading-relaxed text-lg">{contenu.definition}</p>
+          </div>
+
+          {contenu.sections && contenu.sections.map((section, index) => (
+            <div key={index} className="bg-white rounded-lg shadow-sm p-8 mb-6">
+              <h2 className="text-2xl font-bold text-indigo-900 mb-4">
+                {index + 1}. {section.titre}
+              </h2>
+              <p className="text-gray-700 leading-relaxed text-base whitespace-pre-line">{section.contenu}</p>
+            </div>
+          ))}
+
+          {contenu.problematiques && contenu.problematiques.length > 0 && (
+            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg shadow-sm p-8 mb-6 border-l-4 border-purple-500">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span className="text-3xl">🤔</span> Problématiques essentielles
+              </h2>
+              <ul className="space-y-3">
+                {contenu.problematiques.map((prob, i) => (
+                  <li key={i} className="text-gray-800 flex items-start text-base">
+                    <span className="text-purple-600 mr-3 font-bold text-xl">→</span>
+                    <span className="font-medium">{prob}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {contenu.auteurs && contenu.auteurs.length > 0 && (
+            <div className="bg-white rounded-lg shadow-sm p-8 mb-6">
+              <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                <span className="text-3xl">👨‍🏫</span> Auteurs et thèses
+              </h2>
+              <div className="space-y-5">
+                {contenu.auteurs.map((auteur, i) => (
+                  <div key={i} className="border-l-4 border-indigo-500 pl-5 py-2 bg-indigo-50 rounded-r">
+                    <h3 className="font-bold text-indigo-900 text-lg mb-2">{auteur.nom}</h3>
+                    <p className="text-gray-700 text-base leading-relaxed">{auteur.idee}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {contenu.distinctions && contenu.distinctions.length > 0 && (
+            <div className="bg-gradient-to-br from-green-50 to-teal-50 rounded-lg shadow-sm p-8 mb-6 border-l-4 border-green-500">
+              <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                <span className="text-3xl">⚖️</span> Distinctions conceptuelles
+              </h2>
+              <div className="space-y-4">
+                {contenu.distinctions.map((distinction, i) => (
+                  <div key={i} className="bg-white p-4 rounded-lg">
+                    <h3 className="font-bold text-green-900 text-base mb-2">{distinction.terme}</h3>
+                    <p className="text-gray-700 text-sm">{distinction.explication}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {contenu.citations && contenu.citations.length > 0 && (
+            <div className="bg-white rounded-lg shadow-sm p-8">
+              <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                <span className="text-3xl">💬</span> Citations à retenir
+              </h2>
+              <div className="space-y-4">
+                {contenu.citations.map((citation, i) => (
+                  <div key={i} className="bg-gradient-to-r from-amber-50 to-orange-50 p-5 rounded-lg border-l-4 border-amber-400">
+                    <p className="text-gray-800 text-base leading-relaxed italic">{citation}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+    );
+  };
+
+  // Page compte
+  const PageCompte = () => (
+    <div className="min-h-screen bg-gray-50">
+      <header className="bg-white shadow-sm">
+        <div className="max-w-4xl mx-auto px-4 py-4">
+          <button onClick={() => setPage('accueil')} className="text-indigo-600 hover:text-indigo-800 mb-2">
+            ← Retour
+          </button>
+          <h1 className="text-3xl font-bold text-gray-900">Mon Compte</h1>
+        </div>
+      </header>
+
+      <main className="max-w-4xl mx-auto px-4 py-8">
+        <div className="bg-white rounded-lg shadow-sm p-8 mb-6">
+          <h2 className="text-xl font-bold text-gray-900 mb-4">👤 Informations</h2>
+          <p className="text-gray-700"><strong>Email :</strong> {user?.email}</p>
+          <p className="text-gray-700 mt-2">
+            <strong>Statut :</strong>{' '}
+            {user?.isPremium ? (
+              <span className="text-green-600 font-semibold">Premium ✓</span>
+            ) : (
+              <span className="text-gray-600">Gratuit</span>
+            )}
+          </p>
+        </div>
+
+        <div className="bg-white rounded-lg shadow-sm p-8 mb-6">
+          <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <CreditCard size={24} />
+            Abonnement
+          </h2>
+          {user?.isPremium ? (
+            <div>
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                <div className="flex items-center gap-2 text-green-800">
+                  <CheckCircle size={20} />
+                  <span className="font-semibold">Abonnement actif</span>
+                </div>
+                <p className="text-sm text-green-700 mt-2">
+                  Depuis le {new Date(user.subscriptionDate).toLocaleDateString('fr-FR')}
+                </p>
+                <p className="text-sm text-green-700">Prochain prélèvement : 5€ le {new Date(new Date(user.subscriptionDate).setMonth(new Date(user.subscriptionDate).getMonth() + 1)).toLocaleDateString('fr-FR')}</p>
+              </div>
+              <button
+                onClick={handleCancelSubscription}
+                className="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700"
+              >
+                Annuler l'abonnement
+              </button>
+            </div>
+          ) : (
+            <div>
+              <p className="text-gray-700 mb-4">
+                Vous n'avez pas encore d'abonnement. Débloquez toutes les notions pour 5€/mois.
+              </p>
+              <button
+                onClick={handleSubscribe}
+                className="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700"
+              >
+                S'abonner maintenant
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white rounded-lg shadow-sm p-8">
+          <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <FileText size={24} />
+            Factures
+          </h2>
+          {user?.isPremium ? (
+            <div className="space-y-2">
+              <div className="flex justify-between items-center p-3 bg-gray-50 rounded">
+                <span className="text-gray-700">Facture du {new Date(user.subscriptionDate).toLocaleDateString('fr-FR')}</span>
+                <span className="font-semibold text-gray-900">5,00€</span>
+              </div>
+            </div>
+          ) : (
+            <p className="text-gray-600">Aucune facture disponible</p>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+
+  // Modal d'authentification
+  const AuthModal = () => (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-lg max-w-md w-full p-6">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-2xl font-bold text-gray-900">
+            {authMode === 'login' ? 'Connexion' : 'Inscription'}
+          </h2>
+          <button onClick={() => setShowAuthModal(false)} className="text-gray-400 hover:text-gray-600">
+            <X size={24} />
+          </button>
+        </div>
+
+        {magicLinkSent ? (
+          <div className="text-center py-8">
+            <CheckCircle className="mx-auto text-green-500 mb-4" size={48} />
+            <p className="text-gray-700">Magic link envoyé ! Vérifiez votre email.</p>
+          </div>
+        ) : (
+          <>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                />
+              </div>
+              <button onClick={handleAuth} className="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700">
+                {authMode === 'login' ? 'Se connecter' : "S'inscrire"}
+              </button>
+            </div>
+
+            <div className="mt-4">
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-gray-300"></div>
+                </div>
+                <div className="relative flex justify-center text-sm">
+                  <span className="px-2 bg-white text-gray-500">ou</span>
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <button onClick={handleMagicLink} className="w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700">
+                  Magic Link (sans mot de passe)
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-4 text-center">
+              <button
+                onClick={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')}
+                className="text-indigo-600 hover:text-indigo-800 text-sm"
+              >
+                {authMode === 'login' ? "Pas encore de compte ? S'inscrire" : 'Déjà un compte ? Se connecter'}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+
+  // Modal Paywall
+  const PaywallModal = () => (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-lg max-w-md w-full p-8">
+        <div className="flex justify-between items-center mb-6">
+          <Lock className="text-indigo-600" size={32} />
+          <button onClick={() => setShowPaywall(false)} className="text-gray-400 hover:text-gray-600">
+            <X size={24} />
+          </button>
+        </div>
+
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">
+          Contenu Premium
+        </h2>
+        
+        <p className="text-gray-700 mb-6">
+          Cette notion fait partie du contenu premium. Débloquez l'accès à toutes les notions du programme pour réviser efficacement votre bac de philo.
+        </p>
+
+        <div className="bg-gradient-to-r from-indigo-50 to-purple-50 p-6 rounded-lg mb-6">
+          <div className="text-center mb-4">
+            <div className="text-4xl font-bold text-indigo-600">5€</div>
+            <div className="text-sm text-gray-600">par mois</div>
+          </div>
+          
+          <ul className="space-y-2 text-sm text-gray-700">
+            <li className="flex items-center gap-2">
+              <CheckCircle size={16} className="text-green-500" />
+              Accès à toutes les 17 notions
+            </li>
+            <li className="flex items-center gap-2">
+              <CheckCircle size={16} className="text-green-500" />
+              Problématiques et citations
+            </li>
+            <li className="flex items-center gap-2">
+              <CheckCircle size={16} className="text-green-500" />
+              Thèses des grands auteurs
+            </li>
+            <li className="flex items-center gap-2">
+              <CheckCircle size={16} className="text-green-500" />
+              Annulation à tout moment
+            </li>
+          </ul>
+        </div>
+
+        {user ? (
+          <button
+            onClick={() => {
+              handleSubscribe();
+              setShowPaywall(false);
+            }}
+            className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors"
+          >
+            S'abonner maintenant
+          </button>
+        ) : (
+          <div className="space-y-3">
+            <button
+              onClick={() => {
+                setShowPaywall(false);
+                setShowAuthModal(true);
+              }}
+              className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors"
+            >
+              Créer un compte et s'abonner
+            </button>
+            <button
+              onClick={() => {
+                setShowPaywall(false);
+                setAuthMode('login');
+                setShowAuthModal(true);
+              }}
+              className="w-full bg-white text-indigo-600 py-3 rounded-lg font-semibold border-2 border-indigo-600 hover:bg-indigo-50 transition-colors"
+            >
+              J'ai déjà un compte
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {page === 'accueil' && <PageAccueil />}
+      {page === 'notion' && <PageNotion />}
+      {page === 'compte' && user && <PageCompte />}
+      {showAuthModal && <AuthModal />}
+      {showPaywall && <PaywallModal />}
+    </>
+  );
+};
+
+export default App;
